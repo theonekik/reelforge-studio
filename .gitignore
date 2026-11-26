@@ -1,0 +1,27 @@
+# macOS & OS files
+.DS_Store
+**/.DS_Store
+*.swp
+*~
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Compiled macOS wrapper & icon intermediates
+ReelForge Studio.app/
+macos/AppIcon.iconset/
+
+# Local workspace footage, proxies, exports, and connector config
+workspace_data/
+*.words.json
+*.pkl
