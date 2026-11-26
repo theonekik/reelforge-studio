@@ -26,8 +26,8 @@ A Mac & Web Video Studio built around the 54-effect engine from [`Vibha-Rampraka
 ## Quick Start
 
 ```bash
-git clone <your-repo-url>
-cd video-effects-system
+git clone https://github.com/theonekik/reelforge-studio.git
+cd reelforge-studio
 chmod +x start.sh
 ./start.sh
 ```
@@ -54,8 +54,8 @@ Open **Model Connector → Claude Desktop / Antigravity MCP** inside the Studio 
 {
   "mcpServers": {
     "video-effects-studio": {
-      "command": "/path/to/video-effects-system/.venv/bin/python",
-      "args": ["/path/to/video-effects-system/server/mcp_server.py"]
+      "command": "/path/to/reelforge-studio/.venv/bin/python",
+      "args": ["/path/to/reelforge-studio/server/mcp_server.py"]
     }
   }
 }
