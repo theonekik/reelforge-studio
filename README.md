@@ -2,6 +2,8 @@
 
 A Mac & Web Video Studio built around the 54-effect engine from [`Vibha-Ramprakash/claude-video-effects`](https://github.com/Vibha-Ramprakash/claude-video-effects), extended with a 32-bit float Color Lab (automatic Log → Rec.709 CST, `.cube` 3D LUTs, Vision AI grading), Whisper captions, procedural SFX, silence jump-cutting, and Claude Desktop / Antigravity MCP integration—optimized for **Instagram Reels, YouTube Shorts, and TikTok**.
 
+![ReelForge Studio App Preview](docs/app-preview.jpg)
+
 ## Key Features
 
 - **Raw Footage Ingestion & Project Management**: Upload or link local vertical (`9:16`) or horizontal (`16:9`) footage (`.mp4`, `.mov`, `.m4v`, `.webm`, `.mkv`). Generates browser playback proxies for 10-bit/HEVC clips, extracts audio waveform peaks, and preserves original orientation on export. Create, switch, or delete projects from the top bar.
