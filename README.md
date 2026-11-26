@@ -1,56 +1,33 @@
-# ReelForge Studio — AI Video Effects & Color Grading System
+# ReelForge Studio
 
-A Mac & Web Video Studio built around the 54-effect engine from [`Vibha-Ramprakash/claude-video-effects`](https://github.com/Vibha-Ramprakash/claude-video-effects), extended with a 32-bit float Color Lab (automatic Log → Rec.709 CST, `.cube` 3D LUTs, Vision AI grading), Whisper captions, procedural SFX, silence jump-cutting, and Claude Desktop / Antigravity MCP integration—optimized for **Instagram Reels, YouTube Shorts, and TikTok**.
+A local video editor for Mac and the browser, built on the 54 effects from [Vibha-Ramprakash/claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects). I made it for putting together Instagram Reels, YouTube Shorts, and horizontal cuts quickly without having to script keyframes by hand.
 
 ![ReelForge Studio App Preview](docs/app-preview.jpg)
 
-## Key Features
+## What it does
 
-- **Raw Footage Ingestion & Project Management**: Upload or link local vertical (`9:16`) or horizontal (`16:9`) footage (`.mp4`, `.mov`, `.m4v`, `.webm`, `.mkv`). Generates browser playback proxies for 10-bit/HEVC clips, extracts audio waveform peaks, and preserves original orientation on export. Create, switch, or delete projects from the top bar.
-- **54 Effects + Viral Reels Presets**: All effects (`Camera & Framing`, `Color & Lighting`, `Typography & Callouts`, `Reels & Media Stacks`, `Social, UI & Data`) rendered with YuNet face tracking + MediaPipe person segmentation.
-- **Drag-and-Drop Multi-Lane Timeline**: Drag effects onto `Camera`, `Grade`, or `Overlays` lanes, extend/trim handles directly on the timeline, nudge clips with arrow keys, undo/redo (`⌘Z` / `⌘⇧Z`), or search via `⌘K`.
-- **Pro AI Color Lab (`Color` Tab)**:
-  - **Automatic Log → Rec.709 CST**: Detects 10-bit/BT.2020 flat Log footage (`Apple Log`, `S-Log`, `C-Log`) and expands tone + perceptual gamut with skin-safe chroma before primary grading.
-  - **Scope Telemetry & Vision AI Grading**: **Auto Balance** measures luminance, clipping, LAB color casts, and skin brightness offline; **AI Grade** sends a 6-frame contact sheet + scopes to your connected Vision model.
-  - **`.cube` 3D LUTs, Skin Protection & 0 ms Preview**: Import DaVinci/Adobe `.cube` LUTs, preserve faces with MediaPipe + YCrCb `Skin Tone Protection`, and preview adjustments live before rendering.
-- **AI Director + Multi-Provider Model Connector**: Connect **Anthropic (Claude)**, **Google Gemini**, **OpenAI**, **OpenRouter**, **NVIDIA NIM**, **Ollama**, any custom OpenAI-compatible endpoint, or the offline **Smart Local Planner**. API keys are stored in **macOS Keychain** when running on macOS.
-- **Speech Captions, Auto-SFX & Silence Jump-Cut**: Extract word-level timestamps (`faster-whisper` via FFmpeg PCM decode), render word-synced captions (`pop-word`, `highlight-pill`, `clean-sub`), mix transition SFX, and trim silent pauses (`Cut Dead Air`).
-- **1080p & 4K Hardware-Accelerated Export**: Renders MP4s with VideoToolbox (`h264_videotoolbox` on macOS) or `libx264`, live SSE progress, cancel support, and Finder reveal.
-- **MCP Server**: Control timelines, previews, and exports directly from **Claude Desktop** or **Antigravity** via `server/mcp_server.py`.
+Everything runs locally on your machine using Python, OpenCV, MediaPipe, and FFmpeg:
 
-## Prerequisites
+- **Footage and projects:** Drop in or link local `.mp4`, `.mov`, `.m4v`, `.webm`, or `.mkv` clips (vertical `9:16` or horizontal `16:9`). For 10-bit or HEVC files that browsers struggle to scrub, the backend builds a lightweight H.264 proxy while keeping the full-resolution source for export. You can create, switch, and delete projects from the top bar.
+- **Timeline and 54 effects:** Drag effects onto Camera, Grade, or Overlays tracks, drag the ends of a clip to trim or extend it, nudge with arrow keys, or search everything with `Cmd+K`. Face tracking runs through YuNet and person cutouts use MediaPipe Selfie Segmenter, so text and card stacks sit cleanly behind you.
+- **Captions, SFX, and silence cuts:** Word timestamps come from `faster-whisper` (decoded straight from FFmpeg PCM so Python 3.14 works without PyAV issues). You can burn in `pop-word`, `highlight-pill`, or `clean-sub` captions, mix transition sound effects at effect boundaries, and jump-cut long dead-air pauses.
+- **1080p and 4K export:** Keeps your original orientation (`1080x1920` / `2160x3840` for vertical, `1920x1080` / `3840x2160` for horizontal), encodes via Apple VideoToolbox (`h264_videotoolbox`) on macOS or `libx264`, streams progress over SSE, lets you cancel mid-render, and reveals finished MP4s in Finder.
 
-- **Python 3.11+** (tested on Python 3.14)
-- **FFmpeg & FFprobe** (`brew install ffmpeg` on macOS)
-- **Node.js 20+ & npm** (for building the React frontend on first run)
-- **Xcode Command Line Tools** *(optional, only if building the native macOS wrapper)*
+## Color grading
 
-## Quick Start
+The Color tab runs a 32-bit float pipeline between camera transforms and text/caption overlays, so your titles and captions stay clean white instead of picking up the grade.
 
-```bash
-git clone https://github.com/theonekik/reelforge-studio.git
-cd reelforge-studio
-chmod +x start.sh
-./start.sh
-```
+- **Log to Rec.709 conversion:** Detects flat 10-bit/BT.2020 Log footage (Apple Log, S-Log, C-Log) from color metadata and pixel percentiles, stretches the black floor and highlight shoulder through an S-curve, and recovers muted Log color before applying creative dials.
+- **Scope Auto-Balance and Vision AI:** Auto Balance measures exposure, white balance shifts (in LAB space), highlight clipping, and skin luminance across sample frames offline. AI Grade sends a 6-frame contact sheet alongside those numbers to whichever vision model you have connected.
+- **LUTs and skin protection:** Import `.cube` 3D LUTs, tweak exposure/temp/tint/wheels/halation/vignette with instant SVG filter previews while dragging sliders, and keep faces natural using MediaPipe + YCrCb skin masking.
 
-`start.sh` automatically creates `.venv`, installs `requirements.txt`, builds `frontend/dist` on first run, and opens **`http://127.0.0.1:8765`**.
+## AI models and MCP
 
-*(Environment overrides: `REELFORGE_HOST`, `REELFORGE_PORT`, `REELFORGE_CORS_ORIGINS`, `WHISPER_MODEL`.)*
+Under **Model Connector**, you can plug in Anthropic, Google Gemini, OpenAI, OpenRouter, NVIDIA NIM, local Ollama, or any OpenAI-compatible server, or stick with the offline rule-based planner. API keys are stored in macOS Keychain on macOS.
 
-### Optional: Native macOS Desktop App (`ReelForge Studio.app`)
+If you use Claude Desktop or Antigravity, the project includes an MCP server (`server/mcp_server.py`) so an agent can inspect your transcript, place effects on spoken words, render check frames, and start exports while the UI updates live.
 
-After `./start.sh` sets up `.venv` and builds `frontend/dist`, compile the local `WKWebView` app wrapper:
-
-```bash
-chmod +x macos/build_mac_app.sh
-./macos/build_mac_app.sh
-open "ReelForge Studio.app"
-```
-
-## Claude Desktop / Antigravity MCP Setup
-
-Open **Model Connector → Claude Desktop / Antigravity MCP** inside the Studio UI to copy your generated config snippet, or add:
+Open **Model Connector -> Claude Desktop / Antigravity MCP** in the app to copy your local path config, or adapt this snippet for `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -63,23 +40,50 @@ Open **Model Connector → Claude Desktop / Antigravity MCP** inside the Studio 
 }
 ```
 
-## Adding New Effects
+## Setup
 
-1. Add `@effect('your-id', 'description')` to [`engine/fx.py`](engine/fx.py) (`CARD_FX` if it uses image stacks, `camera_fx_ids` if it warps the camera).
-2. Add its metadata & `opt(...)` schema to `EFFECTS_CATALOG` in [`engine/catalog.py`](engine/catalog.py).
-3. *(Optional)* Map its default sound effect in [`engine/sfx_captions.py`](engine/sfx_captions.py).
-4. Regenerate thumbnails and restart the server:
-   ```bash
-   .venv/bin/python -c "import sys; sys.path.insert(0, '.'); from engine.thumbnails import generate_all_thumbnails; generate_all_thumbnails(force=False)"
-   ```
+You need Python 3.11+ (tested on 3.14), `ffmpeg`/`ffprobe` (`brew install ffmpeg` on Mac), and Node.js 20+ for building the React UI on first launch. Xcode Command Line Tools are only needed if you want to compile the macOS window wrapper.
 
-## Running Tests
+```bash
+git clone https://github.com/theonekik/reelforge-studio.git
+cd reelforge-studio
+chmod +x start.sh
+./start.sh
+```
+
+`start.sh` creates `.venv`, installs Python dependencies from `requirements.txt`, builds `frontend/dist` if it isn't built yet, and opens `http://127.0.0.1:8765`. You can override `REELFORGE_HOST`, `REELFORGE_PORT`, `REELFORGE_CORS_ORIGINS`, or `WHISPER_MODEL` via environment variables.
+
+### Mac desktop wrapper (optional)
+
+Once `./start.sh` has set up `.venv` and built the frontend, you can wrap the UI in a native Swift `WKWebView` app (`ReelForge Studio.app`):
+
+```bash
+chmod +x macos/build_mac_app.sh
+./macos/build_mac_app.sh
+open "ReelForge Studio.app"
+```
+
+## Adding your own effects
+
+The UI library, `Cmd+K` search, parameter sliders, AI prompt schema, and MCP tools all read from `engine/catalog.py`, so adding an effect only touches Python:
+
+1. Write an `@effect('your-id', 'short description')` function in [`engine/fx.py`](engine/fx.py) (add its ID to `CARD_FX` if it uses cover stacks, or `camera_fx_ids` if it warps the frame before color grading).
+2. Register the effect and its `opt(...)` controls inside `EFFECTS_CATALOG` in [`engine/catalog.py`](engine/catalog.py).
+3. Optionally assign a default sound cue in [`engine/sfx_captions.py`](engine/sfx_captions.py).
+4. Generate its preview thumbnail and restart the server:
+
+```bash
+.venv/bin/python -c "import sys; sys.path.insert(0, '.'); from engine.thumbnails import generate_all_thumbnails; generate_all_thumbnails(force=False)"
+```
+
+## Tests
+
+The test suite uses temporary directories and never touches `workspace_data/` or your Keychain:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-## Credits & Licenses
+## Credits and licenses
 
-- Visual effects engine, bundled fonts, and core vision model notices are based on [`Vibha-Ramprakash/claude-video-effects`](https://github.com/Vibha-Ramprakash/claude-video-effects) (MIT License).
-- See [`LICENSE`](LICENSE), [`engine/models/NOTICE.md`](engine/models/NOTICE.md), and [`engine/fonts/`](engine/fonts/) for third-party model and font licenses.
+Built on the visual effects, bundled fonts, and model files from [Vibha-Ramprakash/claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) (MIT License). Check [`LICENSE`](LICENSE), [`engine/models/NOTICE.md`](engine/models/NOTICE.md), and [`engine/fonts/`](engine/fonts/) for third-party model and font licenses.
